@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SERPENT // NEON — Arcade Snake</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="cyber">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <main class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-text">
+          <h1>SERPENT<span class="accent">//</span>NEON</h1>
+          <p class="subtitle">BIOLUMINESCENT ARCADE</p>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-value" id="scoreVal">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">BEST</span>
+          <span class="stat-value" id="bestVal">0</span>
+        </div>
+        <div class="stat-card combo-card" id="comboCard">
+          <span class="stat-label">COMBO</span>
+          <span class="stat-value" id="comboVal">x1</span>
+          <div class="combo-meter">
+            <div class="combo-fill" id="comboFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="theme-pills" role="group" aria-label="Color theme">
+          <button class="theme-btn active" data-theme-pick="cyber" title="Cyber Cyan" aria-label="Cyber Cyan theme"></button>
+          <button class="theme-btn" data-theme-pick="solar" title="Solar Flare" aria-label="Solar Flare theme"></button>
+          <button class="theme-btn" data-theme-pick="matrix" title="Emerald Matrix" aria-label="Emerald Matrix theme"></button>
+        </div>
+
+        <button class="icon-btn" id="soundBtn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+          <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="pauseBtn" title="Pause / Resume (Space)" aria-label="Pause or Resume">
+          <svg id="pauseIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+          <svg id="playIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Game Stage -->
+    <section class="stage-wrap">
+      <div class="stage-frame" id="stageFrame">
+        <canvas id="gameCanvas" width="600" height="600"></canvas>
+
+        <!-- Start / Mode Overlay -->
+        <div class="overlay" id="startOverlay">
+          <div class="overlay-card">
+            <div class="badge">ARCADE EDITION</div>
+            <h2>ENTER THE GRID</h2>
+            <p class="overlay-desc">
+              Chain energy orbs quickly to build your combo multiplier. Avoid walls or your own glowing tail.
+            </p>
+
+            <div class="option-group">
+              <span class="option-title">GAME MODE</span>
+              <div class="segmented" id="modeSelect">
+                <button class="seg-btn active" data-mode="classic">Classic</button>
+                <button class="seg-btn" data-mode="portal">Portal Wrap</button>
+                <button class="seg-btn" data-mode="blitz">Blitz</button>
+              </div>
+            </div>
+
+            <div class="option-group">
+              <span class="option-title">SPEED</span>
+              <div class="segmented" id="speedSelect">
+                <button class="seg-btn" data-speed="chill">Chill</button>
+                <button class="seg-btn active" data-speed="normal">Normal</button>
+                <button class="seg-btn" data-speed="hyper">Hyper</button>
+              </div>
+            </div>
+
+            <button class="primary-btn" id="startBtn">
+              <span>LAUNCH GAME</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+
+            <div class="key-hints">
+              <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrows</kbd> Move</span>
+              <span><kbd>Space</kbd> Pause</span>
+              <span><kbd>R</kbd> Restart</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay hidden" id="pauseOverlay">
+          <div class="overlay-card compact">
+            <div class="badge">SYSTEM PAUSED</div>
+            <h2>TAKE A BREATHER</h2>
+            <div class="overlay-actions">
+              <button class="primary-btn" id="resumeBtn">RESUME</button>
+              <button class="ghost-btn" id="quitToMenuBtn">CHANGE MODE</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="overlay hidden" id="gameOverOverlay">
+          <div class="overlay-card">
+            <div class="badge danger" id="gameOverBadge">SIGNAL LOST</div>
+            <h2 id="gameOverTitle">GAME OVER</h2>
+
+            <div class="summary-grid">
+              <div class="summary-item">
+                <span>FINAL SCORE</span>
+                <strong id="finalScore">0</strong>
+              </div>
+              <div class="summary-item">
+                <span>HIGH SCORE</span>
+                <strong id="finalBest">0</strong>
+              </div>
+              <div class="summary-item">
+                <span>LENGTH</span>
+                <strong id="finalLength">3</strong>
+              </div>
+              <div class="summary-item">
+                <span>MAX COMBO</span>
+                <strong id="finalCombo">x1</strong>
+              </div>
+            </div>
+
+            <div class="overlay-actions">
+              <button class="primary-btn" id="restartBtn">PLAY AGAIN</button>
+              <button class="ghost-btn" id="menuBtn">MODE SELECT</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile / Touch D-Pad -->
+    <nav class="touch-pad" aria-label="Directional controls">
+      <button class="pad-btn up" data-dir="UP" aria-label="Move Up">▲</button>
+      <div class="pad-mid">
+        <button class="pad-btn left" data-dir="LEFT" aria-label="Move Left">◀</button>
+        <button class="pad-btn down" data-dir="DOWN" aria-label="Move Down">▼</button>
+        <button class="pad-btn right" data-dir="RIGHT" aria-label="Move Right">▶</button>
+      </div>
+    </nav>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
